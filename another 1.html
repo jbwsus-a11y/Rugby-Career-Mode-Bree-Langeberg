@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rugby Career Mode (Bree-Langeberg)</title>
+    <style>
+        :root {
+            --accent: #0b74de;
+            --muted: #666;
+            --success: #059669;
+            --warning: #d97706;
+            --background: #f4f7fb;
+            --text-color: #122;
+            --card-background: white;
+            --border-radius: 8px;
+            --box-shadow: 0 6px 18px rgba(20, 30, 60, 0.06);
+            --padding-sm: 8px;
+            --padding-md: 12px;
+            --gap-md: 18px;
+            --playoff-background: #32CD32; /* A light green for the top 4 */
+        }
+
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, Segoe UI, Roboto, Helvetica, Arial;
+            margin: 0;
+            background: var(--background);
+            color: var(--text-color);
+        }
+
+        header {
+            background: linear-gradient(90deg, var(--accent), #036);
+            color: white;
+            padding: 14px 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .wrap {
+            display: grid;
+            grid-template-columns: 320px 1fr 360px;
+            gap: var(--gap-md);
+            padding: var(--gap-md);
+        }
+
+        @media (max-width: 1024px) {
+            .wrap {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: var(--padding-md);
+        }
+
+        .small {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .teams-list, .players-list, .market-list, .scout-reports {
+            max-height: 320px;
+            overflow: auto;
+        }
+        
+        .teams-list { max-height: 300px; }
+        .market-list { max-height: 260px; }
+        .scout-reports { max-height: 280px; }
+        .squad-list { max-height: 300px; overflow: auto; }
+
+        .team-item {
+            padding: var(--padding-sm);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .team-item:hover {
+            background: #eef6ff;
+        }
+
+        .selected {
+            background: #e8f3ff;
+            border-left: 4px solid var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 6px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            font-weight: 600;
+            color: #344;
+        }
+
+        .controls {
+            display: flex;
+            gap: var(--padding-sm);
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #0968c4;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: #eaeef7;
+            color: #073867;
+        }
+
+        button.secondary:hover {
+            background: #d4dcf2;
+        }
+
+        button.success {
+            background: var(--success);
+        }
+
+        button.success:hover {
+            background: #04825d;
+        }
+
+        button.warning {
+            background: var(--warning);
+        }
+        
+        button.warning:hover {
+            background: #c06905;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .fixture, .market-row, .player-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--padding-sm);
+            border-radius: 6px;
+        }
+
+        .fixture:nth-child(odd), .market-row:nth-child(odd), .player-row:nth-child(odd) {
+            background: #fbfdff;
+        }
+
+        input[type=number] {
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        .progress {
+            height: 8px;
+            background: #eef;
+            border-radius: 6px;
+        }
+
+        footer {
+            padding: var(--padding-md);
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .notice {
+            padding: var(--padding-sm);
+            border-radius: 6px;
+            background: #fff6e6;
+            color: #5a3b00;
+            margin-bottom: var(--padding-md);
+        }
+
+        .scout-card {
+            border-left: 4px solid var(--success);
+            margin: 6px 0;
+            padding: var(--padding-sm);
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: var(--padding-md);
+        }
+
+        .tab {
+            padding: var(--padding-sm) 16px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--accent);
+        }
+
+        .tab.active {
+            border-bottom-color: var(--accent);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .week-display {
+            background: #f0f4f8;
+            padding: var(--padding-sm);
+            border-radius: 6px;
+            margin: var(--padding-sm) 0;
+        }
+
+        .region-filter {
+            margin: var(--padding-sm) 0;
+        }
+
+        .region-filter select {
+            padding: 4px;
+            margin-left: 8px;
+            border-radius: 4px;
+        }
+
+        /* Custom notification system */
+        #notification-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .notification {
+            background: #333;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease-out;
+            opacity: 0.95;
+            min-width: 250px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 0.95;
+            }
+        }
+        
+        .starting-15 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 13px;
+        }
+        
+        .starting-15-player {
+            background: #f9f9f9;
+            padding: 6px;
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+        
+        .starting-15-player .rating {
+            font-weight: bold;
+            color: var(--accent);
+            margin-right: 4px;
+        }
+
+        .playoff-spot {
+            background-color: var(--playoff-background);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Rugby Career Mode — Bree-Langeberg</h1>
+        <div class="small">12 teams, 22 games each (double round-robin). Top 4 → semifinals → final. Bonus points: 1 for losing by &lt;7, 1 for scoring 4+ tries.</div>
+    </header>
+
+    <div class="wrap">
+        <aside class="card">
+            <h3>Your Club</h3>
+            <div id="manager-chooser" class="small">
+                <label class="small">Choose your team:</label>
+                <select id="select-team"></select>
+                <div style="margin-top:8px">Budget: <strong id="budget">-</strong></div>
+                <div style="margin-top:6px">Season: <strong id="season">1</strong></div>
+                <div class="week-display">
+                    <strong>Week <span id="current-week">1</span></strong>
+                    <div class="small" id="week-status">Pre-season training</div>
+                </div>
+                <div style="margin-top:10px" class="controls">
+                    <button id="sim-week" class="success">Simulate Week</button>
+                    <button id="next-season" class="warning">Next Season</button>
+                    <button id="reset" class="secondary">Reset League</button>
+                </div>
+            </div>
+
+            <hr />
+            <h4>Teams</h4>
+            <div class="teams-list" id="teams-list"></div>
+
+            <hr />
+            <div class="small">Legend: W/D/L — Matches won/drawn/lost, BP — Bonus points, PTS — Table points</div>
+        </aside>
+
+        <main>
+            <div class="card">
+                <h3>League Table</h3>
+                <div id="table-container"></div>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+                <h3>Fixtures & Results</h3>
+                <div class="controls" style="margin-bottom:8px">
+                    <button id="show-all-fixtures" class="secondary">Show all</button>
+                    <button id="show-pending" class="secondary">Pending only</button>
+                </div>
+                <div id="fixtures" style="max-height:420px;overflow:auto"></div>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+                <h3>Cup (Playoffs)</h3>
+                <div id="playoffs">Top 4 will be seeded automatically after the season ends.</div>
+            </div>
+        </main>
+
+        <aside class="card">
+            <div class="tabs">
+                <div class="tab active" id="tab-squad">Squad</div>
+                <div class="tab" id="tab-market">Market</div>
+                <div class="tab" id="tab-scouting">Scouting</div>
+            </div>
+
+            <div id="squad-tab" class="tab-content">
+                <h3>The Strongest Starting 15</h3>
+                <div style="margin-bottom: 12px;">
+                    <em class="small">Your highest-rated player for each position.</em>
+                </div>
+                <div class="starting-15" id="starting-15"></div>
+
+                <hr style="margin-top: 12px;" />
+
+                <h3>Full Squad</h3>
+                <div><strong id="current-team-name">-</strong></div>
+                <div style="margin-top:8px"><em class="small">Your full squad, sorted by rating.</em></div>
+                <div class="squad-list" id="squad"></div>
+            </div>
+
+            <div id="market-tab" class="tab-content" style="display:none">
+                <h3>Transfer Market</h3>
+                <div class="small">Buy / Sell players. Don't exceed your budget when buying.</div>
+                <div id="market" class="market-list" style="margin-top:8px"></div>
+            </div>
+
+            <div id="scouting-tab" class="tab-content" style="display:none">
+                <h3>Scouting Network</h3>
+                <div class="small">Discover talent across South Africa</div>
+                <div class="region-filter">
+                    <label>Region:</label>
+                    <select id="region-select">
+                        <option value="all">All Regions</option>
+                        <option value="Western Cape">Western Cape</option>
+                        <option value="Eastern Cape">Eastern Cape</option>
+                        <option value="KwaZulu-Natal">KwaZulu-Natal</option>
+                        <option value="Gauteng">Gauteng</option>
+                        <option value="Free State">Free State</option>
+                        <option value="Mpumalanga">Mpumalanga</option>
+                        <option value="Limpopo">Limpopo</option>
+                        <option value="Northern Cape">Northern Cape</option>
+                        <option value="North West">North West</option>
+                    </select>
+                </div>
+                <div class="controls" style="margin:8px 0">
+                    <button id="scout-players" class="success">Scout New Players</button>
+                </div>
+                <div id="scout-reports" class="scout-reports"></div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="notification-container"></div>
+
+    <footer>
+        Built for a local amateur league. Data persists in your browser (localStorage).
+    </footer>
+
+    <script>
+        // --- Configuration & helper data ---
+        const TEAM_NAMES = [
+            'Robertson Town', 'Robertson Rangers', 'Worcester Villagers', 'Young Hamiltons', 'Montagu', 'Montagu Villagers', 'Rawsonville', 'Touwpark', 'Bonnievale Blue Birds', 'Swellendam', 'Ashton', 'Mcgregor'
+        ];
+        const POSITIONS = ['Prop', 'Hooker', 'Lock', 'Flanker', 'Number 8', 'Scrum-half', 'Fly-half', 'Centre', 'Wing', 'Fullback'];
+        const FIRST_NAMES = [
+            'Themba', 'Sipho', 'Mandla', 'Tebogo', 'Kagiso', 'Thabo', 'Sello', 'Lucky', 'Justice', 'Promise',
+            'Pieter', 'Johan', 'Francois', 'Adriaan', 'Hendrik', 'Jannie', 'Cobus', 'Morné', 'Handré', 'Faf',
+            'Trevor', 'Byron', 'Kyle', 'Bradley', 'Warren', 'Dean', 'Gareth', 'Ryan', 'Neil', 'Grant',
+            'Ashwin', 'Imran', 'Yusuf', 'Faried', 'Ebrahim', 'Rasheed', 'Ahmed', 'Omar', 'Hassan', 'Tariq',
+            'James', 'Michael', 'David', 'John', 'Robert', 'William', 'Christopher', 'Matthew', 'Anthony', 'Mark'
+        ];
+        const LAST_NAMES = [
+            'Mthembu', 'Nkomo', 'Dlamini', 'Mahlangu', 'Mokoena', 'Sithole', 'Ngcobo', 'Mbeki', 'Zulu', 'Ndlovu',
+            'van der Merwe', 'Botha', 'van Wyk', 'Pretorius', 'Smith', 'Joubert', 'du Plessis', 'Steyn', 'Venter', 'Oosthuizen',
+            'Williams', 'Johnson', 'Brown', 'Jones', 'Davis', 'Miller', 'Wilson', 'Moore', 'Taylor', 'Anderson',
+            'Patel', 'Singh', 'Naidoo', 'Reddy', 'Maharaj', 'Pillay', 'Chetty', 'Moodley', 'Govind', 'Sharma',
+            'Adams', 'February', 'Isaacs', 'Daniels', 'Jacobs', 'Joseph', 'September', 'October', 'April', 'May'
+        ];
+        const SA_REGIONS = [
+            'Western Cape', 'Eastern Cape', 'KwaZulu-Natal', 'Gauteng', 'Free State', 'Mpumalanga', 'Limpopo', 'Northern Cape', 'North West'
+        ];
+        const STARTING_POSITIONS = {
+            'Prop': 2,
+            'Hooker': 1,
+            'Lock': 2,
+            'Flanker': 2,
+            'Number 8': 1,
+            'Scrum-half': 1,
+            'Fly-half': 1,
+            'Centre': 2,
+            'Wing': 2,
+            'Fullback': 1
+        };
+        const STORAGE_KEY = 'amateur_rugby_league_v2';
+        let state = null;
+        let activeTab = 'squad';
+
+        // --- Utilities ---
+        function randChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function rint(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function cryptoRandomId() { return Math.random().toString(36).slice(2, 9); }
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-ZA', {
+                style: 'currency',
+                currency: 'ZAR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function createPlayer(region = null) {
+            const fn = randChoice(FIRST_NAMES);
+            const ln = randChoice(LAST_NAMES);
+            const pos = randChoice(POSITIONS);
+            const height = rint(170, 205);
+            const weight = rint(80, 120);
+            const rating = rint(45, 90);
+            const age = rint(18, 30);
+            const playerRegion = region || randChoice(SA_REGIONS);
+            return { id: cryptoRandomId(), name: fn, surname: ln, position: pos, height, weight, rating, age, region: playerRegion };
+        }
+
+        // --- Notifications ---
+        function showNotification(message) {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            container.appendChild(notification);
+            setTimeout(() => {
+                notification.style.animation = 'none';
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // create teams and players
+        function newLeague() {
+            const teams = TEAM_NAMES.map(name => {
+                const players = Array.from({ length: 30 }, () => createPlayer('Western Cape'));
+                return { id: cryptoRandomId(), name, players, budget: 500000, stats: initialStats() };
+            });
+            const fixtures = generateFixtures(teams.map(t => t.name));
+            return {
+                teams,
+                fixtures,
+                season: 1,
+                week: 1,
+                managerTeamId: teams[0].id,
+                market: [],
+                playoffs: null,
+                scoutReports: []
+            };
+        }
+
+        function initialStats() {
+            return { played: 0, w: 0, d: 0, l: 0, triesFor: 0, triesAgainst: 0, for: 0, against: 0, bonus: 0, points: 0, pointsDiff: 0 };
+        }
+
+        function generateFixtures(teamNames) {
+            const n = teamNames.length;
+            const teams = teamNames.slice();
+            if (n % 2 === 1) teams.push('BYE');
+            const rounds = [];
+            const m = teams.length;
+            for (let r = 0; r < m - 1; r++) {
+                const round = [];
+                for (let i = 0; i < m / 2; i++) {
+                    const t1 = teams[i];
+                    const t2 = teams[m - 1 - i];
+                    if (t1 !== 'BYE' && t2 !== 'BYE') round.push({ home: t1, away: t2, played: false, homeScore: null, awayScore: null, homeTries: 0, awayTries: 0 });
+                }
+                rounds.push(round);
+                teams.splice(1, 0, teams.pop());
+            }
+            const rounds2 = rounds.map(r => r.map(m => ({ home: m.away, away: m.home, played: false, homeScore: null, awayScore: null, homeTries: 0, awayTries: 0 })));
+            const all = rounds.concat(rounds2);
+            return all.flat();
+        }
+
+        // --- Persistence ---
+        function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        function load() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        }
+
+        // --- Week/Season Management ---
+        function simulateWeek() {
+            const fixturesPerWeek = TEAM_NAMES.length / 2;
+            const fixturesLeft = state.fixtures.filter(f => !f.played).length;
+
+            if (fixturesLeft === 0) {
+                if (state.playoffs) {
+                    showNotification('The season and playoffs have ended. Start a new season.');
+                    return;
+                }
+                showNotification('The regular season has ended. Starting playoffs.');
+                checkSeasonEnd();
+                return;
+            }
+
+            const fixturesThisWeek = state.fixtures.filter(f => !f.played).slice(0, fixturesPerWeek);
+            
+            fixturesThisWeek.forEach(fixture => {
+                const idx = state.fixtures.findIndex(f => f.home === fixture.home && f.away === fixture.away && !f.played);
+                if (idx !== -1) {
+                    simulateMatch(idx);
+                }
+            });
+
+            state.week++;
+            advancePlayers();
+            save();
+            renderAll();
+            showNotification(`Week ${state.week - 1} matches complete!`);
+        }
+
+        function advancePlayers() {
+            const events = [];
+            const managerTeam = state.teams.find(t => t.id === state.managerTeamId);
+            
+            state.teams.forEach(team => {
+                team.players.forEach(player => {
+                    const prevRating = player.rating;
+                    if (Math.random() < 0.1) {
+                        player.age++;
+                        if (player.age < 25) {
+                            player.rating = Math.min(95, player.rating + rint(0, 2));
+                        } else if (player.age >= 25 && player.age < 30) {
+                            player.rating = Math.min(95, player.rating + rint(-1, 2));
+                        } else {
+                            player.rating = Math.max(30, player.rating + rint(-3, 1));
+                        }
+                    }
+                    if (team.id === state.managerTeamId && player.rating > prevRating) {
+                        events.push(`${player.name} ${player.surname} improved in training!`);
+                    }
+                });
+            });
+
+            if (events.length > 0) showNotification('Weekly Update:\n' + events.join('\n'));
+        }
+
+        function nextSeason() {
+            if (!confirm('Start next season? This will reset fixtures and stats.')) return;
+            state.season++;
+            state.week = 1;
+            state.playoffs = null;
+            state.teams.forEach(team => {
+                team.stats = initialStats();
+                team.budget += 100000;
+            });
+            state.market = [];
+            state.scoutReports = [];
+            state.fixtures = generateFixtures(state.teams.map(t => t.name));
+            save();
+            renderAll();
+            showNotification('Welcome to Season ' + state.season + '!');
+        }
+
+        // --- Scouting System ---
+        function scoutPlayers() {
+            const team = state.teams.find(t => t.id === state.managerTeamId);
+            const cost = 5000;
+            if (team.budget < cost) {
+                showNotification('Insufficient budget to scout new players.');
+                return;
+            }
+            team.budget -= cost;
+            const region = document.getElementById('region-select').value;
+            const numScouts = rint(2, 5);
+            const newReports = [];
+            for (let i = 0; i < numScouts; i++) {
+                const player = createPlayer(region === 'all' ? null : region);
+                const scoutRating = rint(1, 5);
+                const estimatedValue = Math.floor(player.rating * 600 + Math.random() * 15000);
+                newReports.push({ player, scoutRating, estimatedValue, weekFound: state.week });
+            }
+            state.scoutReports = newReports.concat(state.scoutReports).slice(0, 10);
+            save();
+            renderScoutReports();
+            renderBudget();
+            showNotification(`Found ${numScouts} potential players! Scouting cost: ${formatCurrency(cost)}`);
+        }
+
+        function signScoutedPlayer(playerId) {
+            const reportIdx = state.scoutReports.findIndex(r => r.player.id === playerId);
+            if (reportIdx === -1) return;
+            const report = state.scoutReports[reportIdx];
+            const team = state.teams.find(t => t.id === state.managerTeamId);
+            if (team.budget < report.estimatedValue) {
+                showNotification('Insufficient budget to sign this player.');
+                return;
+            }
+            team.budget -= report.estimatedValue;
+            team.players.push(report.player);
+            state.scoutReports.splice(reportIdx, 1);
+            save();
+            renderSquad();
+            renderScoutReports();
+            renderBudget();
+            showNotification(`Signed ${report.player.name} ${report.player.surname} for ${formatCurrency(report.estimatedValue)}!`);
+        }
+
+        // --- Tab System ---
+        function switchTab(tabName) {
+            activeTab = tabName;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(tc => tc.style.display = 'none');
+            document.getElementById(`${tabName}-tab`).style.display = 'block';
+        }
+
+        // --- Startup & Event Listeners ---
+        function init() {
+            const loaded = load();
+            if (loaded) {
+                state = loaded;
+                if (!state.week) state.week = 1;
+                if (!state.scoutReports) state.scoutReports = [];
+            } else {
+                state = newLeague();
+            }
+            if (!state.managerTeamId && state.teams.length) state.managerTeamId = state.teams[0].id;
+            renderAll();
+            setupEventListeners();
+        }
+
+        function renderAll() {
+            renderTeamSelect();
+            renderTeamsList();
+            renderTable();
+            renderFixtures('pending');
+            renderSquad();
+            renderMarket();
+            renderScoutReports();
+            renderBudget();
+            renderTeamName();
+            renderWeekStatus();
+            document.getElementById('season').textContent = state.season;
+            renderPlayoffs();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('sim-week').addEventListener('click', simulateWeek);
+            document.getElementById('reset').addEventListener('click', () => { if (confirm('Reset league? This clears saved data.')) { localStorage.removeItem(STORAGE_KEY); state = newLeague(); save(); location.reload(); } });
+            document.getElementById('show-all-fixtures').addEventListener('click', () => renderFixtures('all'));
+            document.getElementById('show-pending').addEventListener('click', () => renderFixtures('pending'));
+            document.getElementById('select-team').addEventListener('change', e => { state.managerTeamId = e.target.value; save(); renderAll(); });
+            document.getElementById('next-season').addEventListener('click', nextSeason);
+            document.getElementById('scout-players').addEventListener('click', scoutPlayers);
+            document.getElementById('region-select').addEventListener('change', renderScoutReports);
+            document.getElementById('tab-squad').addEventListener('click', () => switchTab('squad'));
+            document.getElementById('tab-market').addEventListener('click', () => switchTab('market'));
+            document.getElementById('tab-scouting').addEventListener('click', () => switchTab('scouting'));
+        }
+
+        // --- Rendering Functions ---
+        function renderWeekStatus() {
+            document.getElementById('current-week').textContent = state.week;
+            const fixturesLeft = state.fixtures.filter(f => !f.played).length;
+            const weeksLeft = Math.ceil(fixturesLeft / (TEAM_NAMES.length / 2));
+            
+            let status = 'Pre-season training';
+            if (state.playoffs) {
+                status = 'Playoffs have ended.';
+            } else if (fixturesLeft === 0) {
+                status = 'Regular season has ended.';
+            } else if (state.week > 1) {
+                status = `Training week. ${weeksLeft} weeks left in season.`;
+            }
+            document.getElementById('week-status').textContent = status;
+        }
+
+        function renderScoutReports() {
+            const el = document.getElementById('scout-reports');
+            el.innerHTML = '';
+            const region = document.getElementById('region-select').value;
+            let reports = state.scoutReports;
+            if (region !== 'all') {
+                reports = reports.filter(r => r.player.region === region);
+            }
+            if (reports.length === 0) {
+                el.innerHTML = '<div class="small">No scout reports available. Start scouting to discover talent!</div>';
+                return;
+            }
+            reports.forEach(report => {
+                const stars = '★'.repeat(report.scoutRating) + '☆'.repeat(5 - report.scoutRating);
+                const weeksAgo = state.week - report.weekFound;
+                const div = document.createElement('div');
+                div.className = 'scout-card card';
+                div.innerHTML = `
+                    <div><strong>${report.player.name} ${report.player.surname}</strong></div>
+                    <div class="small">${report.player.position} • ${report.player.region}</div>
+                    <div class="small">${report.player.height}cm, ${report.player.weight}kg, ${report.player.age} yo • Rating: ${report.player.rating}</div>
+                    <div class="small">Scout confidence: ${stars}</div>
+                    <div class="small">Found ${weeksAgo} weeks ago • Value: ${formatCurrency(report.estimatedValue)}</div>
+                `;
+                const btn = document.createElement('button');
+                btn.textContent = 'Sign Player';
+                btn.style.marginTop = '8px';
+                btn.addEventListener('click', () => signScoutedPlayer(report.player.id));
+                div.appendChild(btn);
+                el.appendChild(div);
+            });
+        }
+
+        function renderTeamSelect() {
+            const sel = document.getElementById('select-team');
+            sel.innerHTML = '';
+            state.teams.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.textContent = t.name;
+                if (state.managerTeamId === t.id) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+
+        function renderTeamName() {
+            const t = state.teams.find(x => x.id === state.managerTeamId);
+            document.getElementById('current-team-name').textContent = t ? t.name : '-';
+        }
+
+        function renderBudget() {
+            const t = state.teams.find(x => x.id === state.managerTeamId);
+            document.getElementById('budget').textContent = t ? formatCurrency(t.budget) : '-';
+        }
+
+        function renderTeamsList() {
+            const el = document.getElementById('teams-list');
+            el.innerHTML = '';
+            state.teams.forEach(t => {
+                const avgRating = teamStrength(t.name);
+                const div = document.createElement('div');
+                div.className = 'team-item';
+                div.innerHTML = `<strong>${t.name}</strong> <span class="small">(${avgRating} OVR)</span><div class="small">Players: ${t.players.length} • Budget: ${formatCurrency(t.budget)}</div>`;
+                div.addEventListener('click', () => {
+                    state.managerTeamId = t.id;
+                    save();
+                    renderAll();
+                });
+                if (t.id === state.managerTeamId) div.classList.add('selected');
+                el.appendChild(div);
+            });
+        }
+
+        function renderTable() {
+            const table = state.teams.map(t => ({ name: t.name, ...t.stats }));
+            table.sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                if (b.pointsDiff !== a.pointsDiff) return b.pointsDiff - a.pointsDiff;
+                return b.for - a.for;
+            });
+            const container = document.getElementById('table-container');
+            const tbl = document.createElement('table');
+            tbl.innerHTML = `<thead><tr><th>#</th><th>Team</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>BF</th><th>PA</th><th>PD</th><th>BP</th><th>PTS</th></tr></thead>`;
+            const tbody = document.createElement('tbody');
+            table.forEach((r, i) => {
+                const tr = document.createElement('tr');
+                if (i < 4) {
+                    tr.classList.add('playoff-spot');
+                }
+                tr.innerHTML = `<td>${i + 1}</td><td>${r.name}</td><td>${r.played}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.for}</td><td>${r.against}</td><td>${r.pointsDiff}</td><td>${r.bonus}</td><td>${r.points}</td>`;
+                tbody.appendChild(tr);
+            });
+            tbl.appendChild(tbody);
+            container.innerHTML = '';
+            container.appendChild(tbl);
+        }
+
+        function renderFixtures(mode = 'pending') {
+            const cont = document.getElementById('fixtures');
+            cont.innerHTML = '';
+            
+            let displayList = state.fixtures.map((f, idx) => ({ ...f, idx }));
+            if (mode === 'pending') {
+                displayList = displayList.filter(f => !f.played);
+            }
+
+            if (state.fixtures.every(f => f.played)) {
+                cont.innerHTML = `<div class="small">The regular season has ended.</div>`;
+                return;
+            }
+
+            const fixturesThisWeek = displayList.slice(0, TEAM_NAMES.length / 2);
+
+            fixturesThisWeek.forEach(f => {
+                const d = document.createElement('div');
+                d.className = 'fixture card';
+                const status = f.played ? (f.homeScore + ' - ' + f.awayScore + ` (${f.homeTries}t vs ${f.awayTries}t)`) : '<em class="small">pending</em>';
+                d.innerHTML = `<div><strong>${f.home}</strong> vs <strong>${f.away}</strong></div><div>${status}</div>`;
+                cont.appendChild(d);
+            });
+
+            if (cont.innerHTML === '') {
+                cont.innerHTML = `<div class="small">No fixtures to display for this week.</div>`;
+            }
+        }
+
+        function renderSquad() {
+            const box = document.getElementById('squad');
+            const starting15Box = document.getElementById('starting-15');
+            box.innerHTML = '';
+            starting15Box.innerHTML = '';
+            const team = state.teams.find(t => t.id === state.managerTeamId);
+            if (!team) return;
+
+            // Sort players by rating
+            const sortedPlayers = [...team.players].sort((a, b) => b.rating - a.rating);
+
+            // Render starting 15
+            const positionsTaken = new Set();
+            for (const pos of POSITIONS) {
+                let count = 0;
+                for (const p of sortedPlayers) {
+                    if (p.position === pos && !positionsTaken.has(p.id)) {
+                        if (count < STARTING_POSITIONS[pos]) {
+                            const playerDiv = document.createElement('div');
+                            playerDiv.className = 'starting-15-player';
+                            playerDiv.innerHTML = `<span class="rating">${p.rating}</span> <strong>${p.name} ${p.surname}</strong> <span class="small">(${p.position})</span>`;
+                            starting15Box.appendChild(playerDiv);
+                            positionsTaken.add(p.id);
+                            count++;
+                        }
+                    }
+                }
+            }
+
+            // Render full squad
+            sortedPlayers.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'player-row card';
+                row.innerHTML = `<div><strong>${p.name} ${p.surname}</strong> <span class="small">(${p.position})</span><div class="small">${p.height}cm • ${p.weight}kg • ${p.age} yo • rating ${p.rating}</div><div class="small">From: ${p.region || 'Western Cape'}</div></div>`;
+                const btn = document.createElement('button');
+                btn.textContent = 'Sell';
+                btn.className = 'secondary';
+                btn.addEventListener('click', () => { putPlayerOnMarket(team.id, p.id); });
+                row.appendChild(btn);
+                box.appendChild(row);
+            });
+            renderBudget();
+        }
+
+        function renderMarket() {
+            const el = document.getElementById('market');
+            el.innerHTML = '';
+            state.market.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'market-row card';
+                row.innerHTML = `<div><strong>${item.player.name} ${item.player.surname}</strong><div class="small">${item.player.position} • rating ${item.player.rating} • from ${item.from}</div><div class="small">Region: ${item.player.region || 'Unknown'}</div></div><div>Price: ${formatCurrency(item.price)}</div>`;
+                const btn = document.createElement('button');
+                btn.textContent = 'Buy';
+                const buyingTeam = state.teams.find(t => t.id === state.managerTeamId);
+                if (buyingTeam.budget < item.price) btn.disabled = true;
+                btn.addEventListener('click', () => buyPlayer(item.player.id));
+                row.appendChild(btn);
+                el.appendChild(row);
+            });
+            if (state.market.length === 0) el.innerHTML = '<div class="small">No players currently on the market.</div>';
+        }
+
+        // --- Transfer & Match Logic ---
+        function putPlayerOnMarket(teamId, playerId) {
+            const team = state.teams.find(t => t.id === teamId);
+            const idx = team.players.findIndex(p => p.id === playerId);
+            if (idx === -1) return;
+            const player = team.players[idx];
+            const price = Math.max(5000, Math.floor(player.rating * 500 + Math.random() * 20000));
+            team.players.splice(idx, 1);
+            state.market.push({ player, price, from: team.name, fromId: teamId });
+            save();
+            renderSquad();
+            renderMarket();
+            renderTeamsList();
+            showNotification(`${player.name} ${player.surname} listed for ${formatCurrency(price)}`);
+        }
+
+        function buyPlayer(playerId) {
+            const itemIdx = state.market.findIndex(it => it.player.id === playerId);
+            if (itemIdx === -1) return;
+            const item = state.market[itemIdx];
+            const buyingTeam = state.teams.find(t => t.id === state.managerTeamId);
+            if (buyingTeam.budget < item.price) {
+                showNotification('Insufficient budget to buy this player.');
+                return;
+            }
+            buyingTeam.budget -= item.price;
+            buyingTeam.players.push(item.player);
+            const seller = state.teams.find(t => t.name === item.from);
+            if (seller) seller.budget += item.price;
+            state.market.splice(itemIdx, 1);
+            save();
+            renderSquad();
+            renderMarket();
+            renderTeamsList();
+            renderBudget();
+            showNotification(`You bought ${item.player.name} ${item.player.surname} for ${formatCurrency(item.price)}.`);
+        }
+
+        function teamStrength(teamName) {
+            const t = state.teams.find(x => x.name === teamName);
+            if (!t || t.players.length === 0) return 60;
+            const avg = t.players.reduce((s, p) => s + p.rating, 0) / t.players.length;
+            return Math.round(avg);
+        }
+
+        function simulateMatch(fixtureIdx) {
+            const f = state.fixtures[fixtureIdx];
+            if (!f || f.played) return;
+            
+            const homeStr = teamStrength(f.home) + 3;
+            const awayStr = teamStrength(f.away);
+            
+            // Generate tries and penalties
+            const homeTries = Math.max(0, Math.floor(homeStr / (homeStr + awayStr) * rint(3, 7)) + (Math.random() > 0.5 ? 1 : 0) * rint(0,2));
+            const awayTries = Math.max(0, Math.floor(awayStr / (homeStr + awayStr) * rint(2, 6)) + (Math.random() > 0.5 ? 1 : 0) * rint(0,2));
+            
+            const homePens = rint(0, 3);
+            const awayPens = rint(0, 3);
+            
+            const homeConv = rint(0, homeTries);
+            const awayConv = rint(0, awayTries);
+
+            const homeScore = (homeTries * 5) + (homeConv * 2) + (homePens * 3);
+            const awayScore = (awayTries * 5) + (awayConv * 2) + (awayPens * 3);
+
+            f.homeScore = homeScore;
+            f.awayScore = awayScore;
+            f.homeTries = homeTries;
+            f.awayTries = awayTries;
+            f.played = true;
+
+            applyMatchToStats(f.home, f.away, homeScore, awayScore, homeTries, awayTries);
+            save();
+            checkSeasonEnd();
+        }
+
+        function applyMatchToStats(home, away, hs, as, ht, at) {
+            const homeTeam = state.teams.find(t => t.name === home);
+            const awayTeam = state.teams.find(t => t.name === away);
+            if (!homeTeam || !awayTeam) return;
+            const htats = homeTeam.stats;
+            const atats = awayTeam.stats;
+            htats.played++;
+            atats.played++;
+            htats.for += hs;
+            htats.against += as;
+            atats.for += as;
+            atats.against += hs;
+            htats.pointsDiff = htats.for - htats.against;
+            atats.pointsDiff = atats.for - atats.against;
+            htats.triesFor += ht;
+            htats.triesAgainst += at;
+            atats.triesFor += at;
+            atats.triesAgainst += ht;
+            if (hs > as) {
+                htats.w++; atats.l++; htats.points += 4;
+            } else if (hs < as) {
+                atats.w++; htats.l++; atats.points += 4;
+            } else {
+                htats.d++; atats.d++; htats.points += 2; atats.points += 2;
+            }
+            if (ht >= 4) { htats.bonus++; htats.points += 1; }
+            if (at >= 4) { atats.bonus++; atats.points += 1; }
+            if (hs < as && (as - hs) < 7) { htats.bonus++; htats.points += 1; }
+            if (as < hs && (hs - as) < 7) { atats.bonus++; atats.points += 1; }
+        }
+
+        function isSeasonEnded() {
+            return state.fixtures.every(f => f.played) && state.playoffs !== null;
+        }
+
+        function checkSeasonEnd() {
+            const allPlayed = state.fixtures.every(f => f.played);
+            if (allPlayed && state.playoffs === null) {
+                computePlayoffs();
+                renderWeekStatus();
+            }
+        }
+
+        function computePlayoffs() {
+            const teamsSorted = state.teams.slice().sort((a, b) => {
+                if (b.stats.points !== a.stats.points) return b.stats.points - a.stats.points;
+                if (b.stats.pointsDiff !== a.stats.pointsDiff) return b.stats.pointsDiff - a.stats.pointsDiff;
+                return b.stats.for - a.stats.for;
+            });
+            const top4 = teamsSorted.slice(0, 4);
+            const semi1 = { home: top4[0].name, away: top4[3].name };
+            const semi2 = { home: top4[1].name, away: top4[2].name };
+            const s1 = simulateCupMatch(semi1.home, semi1.away);
+            const s2 = simulateCupMatch(semi2.home, semi2.away);
+            const final = simulateCupMatch(s1.winner, s2.winner);
+            state.playoffs = { semi1: s1, semi2: s2, final };
+            save();
+            renderPlayoffs();
+            showNotification(`${final.winner} win the season final!`);
+        }
+
+        function simulateCupMatch(home, away) {
+            const homeStr = teamStrength(home) + 3;
+            const awayStr = teamStrength(away);
+            
+            const homeTries = Math.max(0, Math.floor(homeStr / (homeStr + awayStr) * rint(3, 7)) + (Math.random() > 0.5 ? 1 : 0) * rint(0,2));
+            const awayTries = Math.max(0, Math.floor(awayStr / (homeStr + awayStr) * rint(2, 6)) + (Math.random() > 0.5 ? 1 : 0) * rint(0,2));
+            
+            const homePens = rint(0, 3);
+            const awayPens = rint(0, 3);
+            
+            const homeConv = rint(0, homeTries);
+            const awayConv = rint(0, awayTries);
+
+            const homeScore = (homeTries * 5) + (homeConv * 2) + (homePens * 3);
+            const awayScore = (awayTries * 5) + (awayConv * 2) + (awayPens * 3);
+
+            const winner = homeScore >= awayScore ? home : away;
+            return { home, away, homeScore, awayScore, winner };
+        }
+
+        function renderPlayoffs() {
+            const el = document.getElementById('playoffs');
+            el.innerHTML = '';
+            if (!state.playoffs) {
+                el.textContent = 'Top 4 will be seeded automatically after the season ends.';
+                return;
+            }
+            const s1 = state.playoffs.semi1;
+            const s2 = state.playoffs.semi2;
+            const f = state.playoffs.final;
+            el.innerHTML = `<div class="card small">Semi 1: ${s1.home} ${s1.homeScore} - ${s1.awayScore} ${s1.away} → <strong>${s1.winner}</strong></div>`;
+            el.innerHTML += `<div class="card small" style="margin-top:6px">Semi 2: ${s2.home} ${s2.homeScore} - ${s2.awayScore} ${s2.away} → <strong>${s2.winner}</strong></div>`;
+            el.innerHTML += `<div class="card small" style="margin-top:8px">Final: ${f.home} ${f.homeScore} - ${f.awayScore} ${f.away} → <strong>${f.winner}</strong></div>`;
+        }
+
+        init();
+    </script>
+</body>
+</html>
+
+ 
